@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morse Code Converter</title>
+
+<style>
+:root {
+  --bg: #020617;
+  --card: #020617;
+  --accent: #22d3ee;
+  --text: #e5e7eb;
+  --muted: #64748b;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(145deg, #020617, #0f172a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  color: var(--text);
+}
+
+.container {
+  width: 100%;
+  max-width: 520px;
+  background: var(--card);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 20px 40px rgba(0,0,0,.6);
+}
+
+h1 {
+  text-align: center;
+  color: var(--accent);
+  margin-bottom: 10px;
+  font-size: 1.4rem;
+}
+
+label {
+  font-size: .85rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+  display: block;
+}
+
+textarea {
+  width: 100%;
+  min-height: 90px;
+  border-radius: 14px;
+  border: 1px solid #1e293b;
+  padding: 12px;
+  background: #020617;
+  color: var(--text);
+  resize: vertical;
+  outline: none;
+  font-size: .95rem;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  font-size: .9rem;
+  transition: .15s;
+}
+
+.primary {
+  background: var(--accent);
+  color: #020617;
+}
+
+.secondary {
+  background: #1e293b;
+  color: var(--text);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.toast {
+  text-align: center;
+  font-size: .8rem;
+  color: #22c55e;
+  height: 14px;
+  margin-top: 6px;
+}
+
+.footer {
+  text-align: center;
+  font-size: .75rem;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+@media (max-width: 480px) {
+  h1 { font-size: 1.2rem; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Morse Code Converter</h1>
+
+  <label>Text</label>
+  <textarea id="textInput" placeholder="Type text here..."></textarea>
+
+  <div class="buttons">
+    <button class="primary" onclick="textToMorse()">Text → Morse</button>
+    <button class="secondary" onclick="copyOutput('morseOutput')">Copy</button>
+  </div>
+
+  <label>Morse Code</label>
+  <textarea id="morseOutput" placeholder="Morse output (use . - and / for space)"></textarea>
+
+  <div class="buttons">
+    <button class="primary" onclick="morseToText()">Morse → Text</button>
+    <button class="secondary" onclick="copyOutput('textInput')">Copy</button>
+  </div>
+
+  <div class="buttons">
+    <button class="secondary" onclick="clearAll()">Clear All</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="footer">
+    Offline • Mobile Friendly • International Morse
+  </div>
+</div>
+
+<script>
+const morseMap = {
+  A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".",
+  F: "..-.", G: "--.", H: "....", I: "..", J: ".---",
+  K: "-.-", L: ".-..", M: "--", N: "-.", O: "---",
+  P: ".--.", Q: "--.-", R: ".-.", S: "...", T: "-",
+  U: "..-", V: "...-", W: ".--", X: "-..-", Y: "-.--",
+  Z: "--..",
+  0: "-----", 1: ".----", 2: "..---", 3: "...--",
+  4: "....-", 5: ".....", 6: "-....", 7: "--...",
+  8: "---..", 9: "----.",
+  ".": ".-.-.-", ",": "--..--", "?": "..--..",
+  "!": "-.-.--", "/": "-..-.", "-": "-....-",
+  "@": ".--.-.", "(": "-.--.", ")": "-.--.-"
+};
+
+const reverseMorseMap = Object.fromEntries(
+  Object.entries(morseMap).map(([k, v]) => [v, k])
+);
+
+function textToMorse() {
+  const text = document.getElementById("textInput").value.toUpperCase();
+  const morse = text.split("").map(c =>
+    c === " " ? "/" : morseMap[c] || ""
+  ).join(" ");
+  document.getElementById("morseOutput").value = morse;
+}
+
+function morseToText() {
+  const morse = document.getElementById("morseOutput").value.trim();
+  const text = morse.split(" ").map(code =>
+    code === "/" ? " " : reverseMorseMap[code] || ""
+  ).join("");
+  document.getElementById("textInput").value = text;
+}
+
+function copyOutput(id) {
+  const el = document.getElementById(id);
+  if (!el.value) return;
+  navigator.clipboard.writeText(el.value).then(() => showToast("✓ Copied"));
+}
+
+function clearAll() {
+  document.getElementById("textInput").value = "";
+  document.getElementById("morseOutput").value = "";
+}
+
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  setTimeout(() => toast.textContent = "", 1500);
+}
+</script>
+
+</body>
+</html>
